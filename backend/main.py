@@ -1,6 +1,6 @@
 """مكتبة العلم والإيمان - AL-ILM WA AL-IMAN | Backend (FastAPI)
 المطور: Abdulrahman Jamil Brq"""
-import os, re, json, sqlite3, asyncio
+import os, re, json, copy, sqlite3, asyncio
 from pathlib import Path
 from typing import Optional
 import httpx
@@ -145,12 +145,19 @@ TOOLS = [{"name": "search_books", "description": "Search open book sources (Open
           "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}]
 
 
+KEYS = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}
+
+
+def providers():
+    """Providers with a usable key. AI_PROVIDER may be a comma list, e.g. 'gemini,openai' (first = preferred)."""
+    have = [k for k, v in KEYS.items() if os.getenv(v, "").strip() not in ("", "x")]
+    want = [w.strip().lower() for w in os.getenv("AI_PROVIDER", "").split(",") if w.strip()]
+    return [w for w in want if w in have] + [h for h in have if h not in want]
+
+
 def provider():
-    want = os.getenv("AI_PROVIDER", "").lower()
-    keys = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}
-    if want in keys and os.getenv(keys[want]):
-        return want
-    return next((k for k, v in keys.items() if os.getenv(v)), None)
+    p = providers()
+    return p[0] if p else None
 
 
 class Msg(BaseModel):
@@ -235,16 +242,23 @@ async def call_gemini(c, sys, msgs, a):
 
 @app.post("/api/assistant")
 async def assistant(a: Ask):
-    prov = provider()
-    if not prov:
-        raise HTTPException(503, "No AI key set (ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY)")
+    order = providers()
+    if not order:
+        raise HTTPException(503, "No AI key set (GEMINI_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY)")
     sys = SYSTEM + (f"\n\nCurrent book: {a.book_title}" if a.book_title else "")
     if a.book_text:
         sys += f"\n\nBook text excerpt:\n{a.book_text[:24000]}"
-    msgs = [{"role": m.role, "content": m.content} for m in a.messages]
+    base = [{"role": m.role, "content": m.content} for m in a.messages]
+    fns = {"anthropic": call_anthropic, "openai": call_openai, "gemini": call_gemini}
+    errors = []
     async with httpx.AsyncClient(timeout=90) as c:
-        reply, found = await {"anthropic": call_anthropic, "openai": call_openai, "gemini": call_gemini}[prov](c, sys, msgs, a)
-    return {"reply": reply, "books": found, "provider": prov}
+        for prov in order:  # fallback chain
+            try:
+                reply, found = await fns[prov](c, sys, copy.deepcopy(base), a)
+                return {"reply": reply, "books": found, "provider": prov}
+            except Exception as e:
+                errors.append(f"{prov}: {getattr(e, 'detail', e)}"[:200])
+    raise HTTPException(502, " | ".join(errors))
 
 
 # ---------- plugins: drop a .py file with `router` into backend/plugins ----------
