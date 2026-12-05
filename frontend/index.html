@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة العلم والإيمان | Al-Ilm wa Al-Iman</title>
+<meta name="description" content="Global digital library: Arabic, English, Chinese and world books with a multimodal AI reading assistant.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="mark">ع</span><span><b data-i="name"></b><small>AL-ILM WA AL-IMAN</small></span></a>
+  <nav>
+    <a href="#books" data-i="nav_books"></a><a href="#videos" data-i="nav_videos"></a><a href="#about" data-i="nav_about"></a>
+    <select id="lang" aria-label="Language"></select>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1 data-i="tagline"></h1>
+  <form id="searchForm" role="search">
+    <input id="q" type="search" data-ph="search_ph" autocomplete="off">
+    <button class="btn" data-i="search"></button>
+  </form>
+  <div id="chips" class="chips"></div>
+</section>
+
+<main>
+  <section id="books"><div id="status" class="status"></div><div id="grid" class="grid"></div></section>
+  <section id="videos"><h2 data-i="nav_videos"></h2><div id="vgrid" class="vgrid"></div>
+    <details class="adm"><summary data-i="admin"></summary>
+      <input id="vt" data-ph="v_title"><input id="vu" data-ph="v_url"><input id="vk" type="password" data-ph="v_token">
+      <button class="btn" id="vadd" data-i="add"></button></details></section>
+  <section id="about"><h2 data-i="nav_about"></h2><div id="devbox" class="dev"></div></section>
+</main>
+
+<footer><div id="soc" class="soc"></div><p>© <span id="yr"></span> مكتبة العلم والإيمان — <span id="devname"></span></p></footer>
+
+<div id="reader" class="modal" hidden>
+  <div class="rbar"><b id="rtitle"></b>
+    <span><button id="rminus">A−</button><button id="rplus">A+</button><button id="rnight">◐</button>
+    <button id="rlisten" data-i="listen"></button><button id="rai" data-i="explain"></button><button id="rclose">✕</button></span></div>
+  <div id="rbody"></div>
+  <div class="rnav"><button id="rprev">‹</button><span id="rpos"></span><button id="rnext">›</button></div>
+</div>
+
+<button id="aiBtn" class="fab" data-i="assistant"></button>
+<aside id="ai" class="panel" hidden>
+  <div class="phead"><b data-i="assistant"></b><span id="ctx"></span><button id="anew" title="new chat">＋</button><button id="aclose">✕</button></div>
+  <div id="log" class="log"></div>
+  <div id="sug" class="sug"></div>
+  <div id="abooks" class="abooks"></div>
+  <div class="pin">
+    <button id="mic" title="voice">🎙</button>
+    <label class="up" title="image">🖼<input id="img" type="file" accept="image/*" hidden></label>
+    <input id="amsg" data-ph="ask_ph">
+    <button class="btn" id="asend" data-i="send"></button>
+    <button id="spk" title="read aloud" aria-pressed="true">🔊</button>
+  </div>
+</aside>
+<script src="/static/app.js"></script>
+</body></html>
